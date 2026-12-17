@@ -1,5 +1,16 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+
+// the hotel's booking engine, for "Book again"
+const ENGINE_URL = (process.env.REACT_APP_ENGINE_URL || "https://engine.eazotel.com").replace(/\/+$/, "");
+const bookAgainLink = () => {
+  try {
+    const { ndid, hid } = JSON.parse(localStorage.getItem("lastHotel") || "{}");
+    if (ndid && hid) return `${ENGINE_URL}/?id=${encodeURIComponent(ndid)}&hid=${encodeURIComponent(hid)}`;
+  } catch {
+    // no hotel remembered
+  }
+  return null;
+};
 
 const Thanks = () => {
   // const navigate = useNavigate();
@@ -18,7 +29,9 @@ const Thanks = () => {
     localStorage.removeItem("hid");
     localStorage.removeItem("hotelid");
     localStorage.removeItem("hasDoneFeedback");
+    localStorage.removeItem("lastHotel");
   };
+  const link = bookAgainLink();
 
   useEffect(() => {
     window.addEventListener("beforeunload", clearFeedbackLocalStorage);
@@ -36,9 +49,14 @@ const Thanks = () => {
         <p className="text-gray-700 mb-6">
           We truly appreciate your time and hope to see you again soon.
         </p>
-        <button className="bg-[#FF432A] text-white py-2 px-6 rounded-lg shadow-md hover:bg-[#FF432A] transition-all">
-          Book Again
-        </button>
+        {link && (
+          <a
+            href={link}
+            className="inline-block bg-[#FF432A] text-white py-2 px-6 rounded-lg shadow-md hover:bg-[#FF432A] transition-all"
+          >
+            Book Again
+          </a>
+        )}
       </div>
     </div>
   );

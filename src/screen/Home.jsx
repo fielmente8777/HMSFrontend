@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from "react";
+import { getPass } from "../api/client";
 import { useLocation, useNavigate } from "react-router-dom";
 // import bannerImg from "../images/erabanner2.webp";
 // import { EmergencyIcon, SearchIcon, WifiIcon } from "../utils/icon";
@@ -28,18 +29,12 @@ const Home = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  console.log(location.search);
 
+  // A login lasts as long as the stay (the API decides; see StayWatcher). Only a guest whose
+  // pass is gone is cleared here, so a new QR scan starts clean.
   const checkAndClearLocalStorage = () => {
-    const lastClearTime = localStorage.getItem("lastClearTime");
-    const currentTime = Date.now();
-    const oneDay = 24 * 60 * 60 * 1000;
-
-    if (!lastClearTime || currentTime - lastClearTime > oneDay) {
-      localStorage.clear();
-      localStorage.setItem("lastClearTime", currentTime); // Update the timestamp after clearing
-    } else {
-      console.log("Local storage is within the 24-hour limit.");
+    if (!getPass()) {
+      ["roomsData", "guestName", "guestNumber", "lastClearTime", "grmStayEnded", "grmStayEndsAt"].forEach((k) => localStorage.removeItem(k));
     }
   };
 

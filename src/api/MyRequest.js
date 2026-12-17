@@ -32,3 +32,7 @@ export const HotelAPI = async (ndid, hid) => {
     websiteData: { Footer: { Phone: p.contact?.phone || "" }, Images: [{ Image: photo }] },
   };
 };
+
+/** The guest's review at the end of the stay: rating 1-5, comment, suggestion for the app. */
+export const FeedbackAPI = ({ rating, comment, suggestion }) =>
+  api("/public/grm/feedback", { method: "POST", guest: true, body: { rating, comment, suggestion } });

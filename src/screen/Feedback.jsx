@@ -8,83 +8,66 @@ import {
     MdOutlineSentimentVerySatisfied
 } from "react-icons/md";
 import { useNavigate } from 'react-router-dom';
+import { forgetGuest } from '../api/client';
+import { FeedbackAPI } from '../api/MyRequest';
 import Loader from '../components/Loader';
 import DataContext from '../context/DataContext';
 
-const tooltipArray = [
-    "Terrible",
-    "Terrible+",
-    "Bad",
-    "Bad+",
-    "Average",
-    "Average+",
-    "Great",
-    "Great+",
-    "Awesome",
-    "Awesome+"
-];
-// const fillColorArray = [
-//     "#f17a45",
-//     "#f17a45",
-//     "#f19745",
-//     "#f19745",
-//     "#f1a545",
-//     "#f1a545",
-//     "#f1b345",
-//     "#f1b345",
-//     "#f1d045",
-//     "#f1d045"
-// ];
+const RATING_WORDS = ["", "Terrible", "Bad", "Okay", "Great", "Awesome"];
 
+// Remembers the hotel for "Book again", then forgets the guest.
+const finish = (navigate) => {
+    const ndid = localStorage.getItem('hotelid')
+    const hid = localStorage.getItem('hid')
+    if (ndid && hid && ndid !== 'null' && hid !== 'null') localStorage.setItem('lastHotel', JSON.stringify({ ndid, hid }))
+    forgetGuest()
+    localStorage.removeItem('hid')
+    localStorage.removeItem('hotelid')
+    localStorage.setItem('hasDoneFeedback', "true");
+    navigate('/thanks')
+}
 
+// The end of the stay: the guest is signed out at the hotel's check-out time (or when they tap
+// Check out) and asked to rate the stay. The review goes to the hotel's dashboard.
 const Feedback = () => {
 
     const navigate = useNavigate()
     const { hotelDetails } = useContext(DataContext)
 
-    const [roomNumber, setRoomNumber] = useState(
-        JSON.parse(localStorage.getItem('roomsData')).roomId
-    )
-    const [guestName, setGuestName] = useState(localStorage.getItem('guestName'))
-    const [guestNumber, setGuestNumber] = useState(localStorage.getItem('guestNumber'))
     const [feedback, setFeedback] = useState('')
     const [suggestion, setSuggestions] = useState('')
     const [selectedRating, setSelectedRating] = useState(0);
     const [load, setLoad] = useState(false)
+    const [error, setError] = useState('')
+    const stayEnded = localStorage.getItem('grmStayEnded') === 'true'
 
     // Catch Rating value
     const handleRatingClick = (rate) => {
         setSelectedRating(rate)
+        setError('')
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault()
-        const data = {
-            roomNumber,
-            guestName,
-            guestNumber,
-            feedback,
-            selectedRating: selectedRating === 1 ? "one" : selectedRating === 2 ? "two" : selectedRating === 3 ? "three" : selectedRating === 4 ? "four" : "five",
-            suggestion,
+        if (!selectedRating) {
+            setError('Please choose how your stay was.')
+            return
         }
-        localStorage.removeItem('guestName')
-        localStorage.removeItem('guestNumber')
-        localStorage.removeItem('lastClearTime')
-        localStorage.removeItem('roomsData')
-        localStorage.removeItem('hid')
-        localStorage.removeItem('hotelid')
-        localStorage.setItem('hasDoneFeedback', "true");
-        navigate('/thanks')
+        setLoad(true)
+        try {
+            await FeedbackAPI({ rating: selectedRating, comment: feedback.trim(), suggestion: suggestion.trim() })
+            finish(navigate)
+        } catch (err) {
+            // the pass is gone (too late to review): nothing more to do here
+            if (err.code === 'GUEST_SIGNED_OUT' || err.code === 'NO_BOOKING') return finish(navigate)
+            setError(err.message || 'Could not send your feedback. Please try again.')
+        } finally {
+            setLoad(false)
+        }
     }
 
-    // when user closes the window or refreshes the page, remove only feedback-related localStorage items
+    const handleCloseFeedback = () => finish(navigate)
 
-   
-    const handleCloseFeedback = () => {
-        localStorage.removeItem('roomsData')
-        localStorage.setItem('hasDoneFeedback', "true");
-        navigate('/thanks')
-    }
     return (
         <div className="">
             {hotelDetails?.HotelName &&
@@ -94,11 +77,13 @@ const Feedback = () => {
                         <div className='flex justify-end hover:text-[#FF432A] text-[#5F5F5F]'>
                             <IoMdClose size={28} onClick={handleCloseFeedback} />
                         </div>
-                        <h1 className="text-2xl capitalize font-semibold text-[#121212]">
-                            Thanks for stay with us
+                        <h1 className="text-2xl font-semibold text-[#121212]">
+                            Thanks for staying with us
                         </h1>
                         <p className="text-base text-[#5F5F5F]">
-                            We are glad to see you here, please provide your feedback
+                            {stayEnded
+                                ? 'Your stay has ended, so you have been signed out. How was it?'
+                                : 'Before you go, tell us how your stay was.'}
                         </p>
                     </div>
                     <form className="flex flex-col w-full h-full " onSubmit={handleSubmit}>
@@ -120,7 +105,7 @@ const Feedback = () => {
                             </div>
                             <div className='flex flex-col gap-1'>
                                 <label htmlFor="rating" className="text-black text-base">
-                                    Please rate to mobile app
+                                    How was your stay?
                                 </label>
                                 <div className="border py-10 rounded-md text-gray-300 flex justify-center">
                                     <MdOutlineSentimentVeryDissatisfied
@@ -154,11 +139,12 @@ const Feedback = () => {
                                         onClick={() => handleRatingClick(5)}
                                     />
                                 </div>
-
+                                <p className="text-sm text-[#5F5F5F] text-center min-h-5">{RATING_WORDS[selectedRating]}</p>
+                                {error && <p className="text-sm text-[#FF432A]">{error}</p>}
                             </div>
                             <div className="flex flex-col gap-1">
                                 <label htmlFor="suggestion" className="text-black text-base">
-                                    Help us to improve our application
+                                    Anything we could do better on this app? (optional)
                                 </label>
                                 <textarea
                                     type="text"
@@ -174,6 +160,7 @@ const Feedback = () => {
                         </div>
                         <button
                             type="submit"
+                            disabled={load}
                             className="bg-[#FF432A] text-[1rem] flex justify-center items-center text-white py-2 px-4 uppercase active:scale-95 tracking-wider rounded-full"
                         >
                             {load ? <p className="py-1"><Loader /></p> : "Submit"}

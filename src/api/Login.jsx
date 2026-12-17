@@ -1,4 +1,4 @@
-import { api, hotelIds, savePass } from "./client";
+import { api, hotelIds, savePass, saveStayEnd } from "./client";
 
 /**
  * Logs the guest in with their room number (or booking id), name and phone.
@@ -6,13 +6,15 @@ import { api, hotelIds, savePass } from "./client";
  */
 export const LoginAPI = async (reservationId, guestName, guestNumber) => {
   if (!reservationId) {
-    throw new Error("Reservation Id or Room Number is required");
+    throw new Error("Enter your room number or booking ID");
   }
   const data = await api("/public/grm/login", {
     method: "POST",
     body: { ...hotelIds(), reference: reservationId.trim(), name: guestName.trim(), phone: guestNumber.trim() },
   });
   savePass(data.pass);
+  saveStayEnd(data.stay?.endsAt);
+  localStorage.removeItem("grmStayEnded");
   return {
     roomId: data.guest.room || data.guest.bookingId,
     roomType: data.guest.roomType,

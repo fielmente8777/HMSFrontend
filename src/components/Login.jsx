@@ -95,11 +95,11 @@ const Login = () => {
                     htmlFor="booking-number"
                     className="text-black text-base"
                   >
-                    Room Number
+                    Room number or booking ID
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter room number"
+                    placeholder="e.g. 101 or B123456789"
                     id="booking-number"
                     value={reservationId}
                     onChange={(e) => setReservationId(e.target.value)}
@@ -128,7 +128,7 @@ const Login = () => {
                     htmlFor="phone-number"
                     className="text-black text-base"
                   >
-                    Phone Number
+                    Phone number (as on your booking)
                   </label>
                   <input
                     type="text" // Use "text" instead of "number" to control the length more effectively
