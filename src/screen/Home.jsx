@@ -73,7 +73,9 @@ const Home = () => {
     }
     setRoomData(JSON.parse(localStorage.getItem("roomsData")));
     getClientEngineData();
-  });
+    // once per link, not on every render (each run calls the API)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.search]);
 
   const handleActiveTab = (title) => {
     setActiveTab(title);

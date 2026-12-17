@@ -31,52 +31,17 @@ const Login = () => {
 
     try {
       setLoad(true);
-      const response = await LoginAPI(reservationId);
+      const response = await LoginAPI(reservationId, guestName, guestNumber);
       if (response) {
         localStorage.setItem("guestName", guestName);
         localStorage.setItem("guestNumber", guestNumber);
-        const currentTime = Date.now();
-        localStorage.setItem("lastClearTime", currentTime);
-
-        // console.log(response)
-
-        // if bookingId == rservationId navigate to home
-        if (
-          response.data?.bookingId === response.data?.reservationId ||
-          response.data?.roomId === response.data?.reservationId
-        ) {
-          localStorage.setItem("roomsData", JSON.stringify(response.data));
-          navigate(
-            `/home/?id=${localStorage.getItem(
-              "hotelid"
-            )}&hid=${localStorage.getItem("hid")}&reservationid=${
-              response.data.roomId
-            }`
-          );
-          
-        }
-
-        // if (response.exists) {
-        //   localStorage.setItem("roomsData", JSON.stringify(response.data));
-        //   navigate(
-        //     `/home/?id=${localStorage.getItem(
-        //       "hotelid"
-        //     )}&hid=${localStorage.getItem("hid")}&reservationid=${
-        //       response.data.roomId
-        //     }`
-        //   );
-        // } else {
-        //   localStorage.setItem("bookingData", JSON.stringify(response.data));
-
-        //   navigate(
-        //     `/home/?id=${localStorage.getItem(
-        //       "hotelid"
-        //     )}&hid=${localStorage.getItem("hid")}&reservationid=${
-        //       response.data.bookingId
-        //     }`
-        //   );
-        // }
-
+        localStorage.setItem("lastClearTime", Date.now());
+        localStorage.setItem("roomsData", JSON.stringify(response));
+        navigate(
+          `/home/?id=${localStorage.getItem("hotelid")}&hid=${localStorage.getItem(
+            "hid"
+          )}&reservationid=${response.roomId}`
+        );
         setLoad(false);
       } else {
         setLoad(false);

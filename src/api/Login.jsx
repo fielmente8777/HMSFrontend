@@ -1,23 +1,22 @@
-import axios from "axios";
+import { api, hotelIds, savePass } from "./client";
 
-export const LoginAPI = async (reservationId) => {
-    if (!reservationId) {
-        throw new Error("Reservation Id or Room Number is required");
-    }
-    try {
-        const response = await axios.post("https://hmsbackend-7pyp.onrender.com/api/reservationid", {
-            // const response = await axios.post("http://localhost:8000/api/reservationid", {
-            reservationId: reservationId,
-        });
-
-        if (response.status === 200) {
-            return response.data;
-        } else {
-            console.error("Unexpected response status:", response.status);
-            return false;
-        }
-    } catch (error) {
-        console.error("Error occurred in LoginAPI:", error.message);
-        throw new Error(error.response?.data?.message || "An error occurred while processing the request");
-    }
+/**
+ * Logs the guest in with their room number (or booking id), name and phone.
+ * Returns the old `roomsData` shape the screens read: { roomId, roomType, bookingId, reservationId }.
+ */
+export const LoginAPI = async (reservationId, guestName, guestNumber) => {
+  if (!reservationId) {
+    throw new Error("Reservation Id or Room Number is required");
+  }
+  const data = await api("/public/grm/login", {
+    method: "POST",
+    body: { ...hotelIds(), reference: reservationId.trim(), name: guestName.trim(), phone: guestNumber.trim() },
+  });
+  savePass(data.pass);
+  return {
+    roomId: data.guest.room || data.guest.bookingId,
+    roomType: data.guest.roomType,
+    bookingId: data.guest.bookingId,
+    reservationId: reservationId.trim(),
+  };
 };

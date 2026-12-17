@@ -14,7 +14,7 @@ const MyRequestCard = () => {
 
     useEffect(() => {
         const getMyAllRequest = async () => {
-            const response = await MyRequestAPI(localStorage.getItem('guestNumber'));
+            const response = await MyRequestAPI();
             if (response) {
                 setMyRequestedItem(response)
             }
@@ -43,11 +43,27 @@ const MyRequestCard = () => {
 
     // const totalCount = countRequestedItems(myRequestedItem?.data, "Toiletries");
 
+    const requests = myRequestedItem?.data || [];
+    const statusColour = { Pending: 'text-[#F3A407]', 'In Progress': 'text-blue-600', Completed: 'text-green-600', Cancelled: 'text-[#FF432A]' };
+
     return (
         <div className='min-h-[100px] border rounded-md '>
-            {myRequestedItem.data?.length > 0 ?
-                "Loading..." :
-                <p className='min-h-[100px] text-[0.78rem] px-5 text-center text-secondary flex justify-center items-center'>{myRequestedItem?.message === "Request not found" ? "You have not made any request yet- Please make a request" : "Error fetching data"}</p>
+            {requests.length > 0 ?
+                <ul className='divide-y'>
+                    {requests.map((request) => (
+                        <li key={request.requestId} className='px-4 py-3 text-[0.8rem] flex justify-between gap-3'>
+                            <div>
+                                <p className='font-medium'>
+                                    {(request.requestedItems || []).map((i) => `${i.item} × ${i.quantity}`).join(', ') || request.specialRequest}
+                                </p>
+                                {request.requestedItems?.length > 0 && request.specialRequest && <p className='text-secondary'>{request.specialRequest}</p>}
+                                <p className='text-secondary'>{new Date(request.createdAt).toLocaleString()}</p>
+                            </div>
+                            <span className={`font-medium whitespace-nowrap ${statusColour[request.status] || ''}`}>{request.status}</span>
+                        </li>
+                    ))}
+                </ul> :
+                <p className='min-h-[100px] text-[0.78rem] px-5 text-center text-secondary flex justify-center items-center'>{myRequestedItem?.message === "Request not found" ? "You have not made any request yet- Please make a request" : (myRequestedItem?.message || "Loading...")}</p>
             }
         </div>
     )

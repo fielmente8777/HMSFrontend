@@ -12,6 +12,7 @@ import PowerOutages from "../images/PowerOutages.png";
 // import FaultyAppliance from "../images/FaultyAppliance.png";
 import HotWater from "../images/HotWater.png";
 import LocateMe from "../images/LocateMe.png";
+import { HotelAPI } from "../api/MyRequest";
 import {
   BuffetIcon,
   ConfirmIcon,
@@ -37,57 +38,22 @@ export const DataProvider = ({ children }) => {
     hotelNdId: localStorage.getItem("hotelid"),
   });
 
-  const baseUrl = "https://nexon.eazotel.com";
-
-  const getClientWebsiteData = async () => {
-    const response = await fetch(
-      `${baseUrl}/cms/get/website/ndid/${localStorage.getItem("hotelid")}`,
-      {
-        method: "GET",
-        headers: {
-          Accept: "application/json, text/plain, /",
-          "Content-Type": "application/json",
-        },
-      },
-    );
-
-    const json = await response.json();
-    // const json = await response1.json();
-    if (json.Status) {
-      setClientsWebsiteData(json.WebsiteData);
-    }
-  };
-
+  // the hotel's name, photo, logo and phone, from gian-new (was nexon)
   const getClientEngineData = async () => {
+    const ndid = localStorage.getItem("hotelid");
+    const hid = localStorage.getItem("hid");
+    if (!ndid || !hid || ndid === "null" || hid === "null") return;
     setLoading(true);
     try {
-      const response = await fetch(
-        `${baseUrl}/booking/getenginedetails/${localStorage.getItem(
-          "hotelid",
-        )}/${localStorage.getItem("hid")}`,
-        {
-          method: "GET",
-          headers: {
-            Accept: "application/json, text/plain, /",
-            "Content-Type": "application/json",
-          },
-        },
-      );
-      const json = await response.json();
-
-      if (json.Status === true) {
-        getClientWebsiteData();
-        setHotelDetails(json.Details);
-      }
-      setLoading(false);
+      const { hotelDetails: details, websiteData } = await HotelAPI(ndid, hid);
+      setHotelDetails(details);
+      setClientsWebsiteData(websiteData);
     } catch (error) {
-      console.log("Error: " + error);
-      setLoading(false);
+      console.log("Error: " + error.message);
     }
     setLoading(false);
   };
 
-  console.log(clientWebsiteData);
 
   // const getId = async () => {
   //   try {
