@@ -1,20 +1,14 @@
-import axios from "axios";
+import { api } from "./client";
 
+/**
+ * Sends a guest request. The room, name and phone come from the guest's pass; only the
+ * items and the note are sent.
+ */
 export const RequestAPI = async (requestBody) => {
-    try {
-        const response = await axios.post("https://hmsbackend-7pyp.onrender.com/api/request",
-            // const response = await axios.post("http://localhost:8000/api/request",
-            requestBody,
-        );
-
-        if (response.status === 201) {
-            return response.data;
-        } else {
-            console.error("Unexpected response status:", response.status);
-            return false;
-        }
-    } catch (error) {
-        console.error("Error occurred in RequestAPI:", error.message);
-        throw new Error(error.response?.data?.message || "An error occurred while processing the request");
-    }
+  const items = (requestBody.requestedItems || []).map((i) => ({ item: String(i.item), quantity: Number(i.quantity) || 1 }));
+  return api("/public/grm/requests", {
+    method: "POST",
+    guest: true,
+    body: { items, specialRequest: requestBody.specialRequest || "" },
+  });
 };

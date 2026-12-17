@@ -3,7 +3,7 @@ import Heading from "../textcomponents/Heading";
 import DataContext from "../../context/DataContext";
 import Para from "../textcomponents/Para";
 import { LocateMeIcon } from "../../utils/icon";
-import axios from 'axios'
+import { EmergencyAPI } from '../../api/MyRequest'
 import Loader from "../Loader";
 import { FaChevronDown } from "react-icons/fa";
 
@@ -35,26 +35,15 @@ const PopupSuppert = () => {
   };
   const [load, setLoad] = useState(null);
 
-  const handleLocationRequest = async (googlemapurl) => {
+  // sends the alert to the hotel; answers { status, message } for the popup
+  const handleLocationRequest = async ({ latitude, longitude }) => {
     try {
-      const data = JSON.parse(localStorage.getItem("roomsData"));
-      const result = await axios.post('https://hmsbackend-7pyp.onrender.com/api/emergencylocationshared', {
-        // const result = await axios.post('http://localhost:8000/api/emergencylocationshared', {
-        ndid: localStorage.getItem("hotelid"),
-        hid: localStorage.getItem("hid"),
-        guestName: localStorage.getItem("guestName"),
-        guestPhoneNumber: localStorage.getItem("guestNumber"),
-        roomNumber: data?.roomId,
-        roomType: data?.roomType,
-        request: googlemapurl
-      })
-
-      const response = result.data;
-      if (response) {
-        return response;
-      };
+      await EmergencyAPI({ latitude, longitude });
+      return { status: true, message: "Location shared successfully" };
     } catch (error) {
-      console.error(error);
+      setLoad(false);
+      setError(error.message);
+      return { status: false };
     }
   }
   const handleLocateMe = async () => {
@@ -62,10 +51,8 @@ const PopupSuppert = () => {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const { latitude, longitude } = position.coords;
-          const googleMapsUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
-
           setError(null);
-          handleLocationRequest(googleMapsUrl).then((result) => {
+          handleLocationRequest({ latitude, longitude }).then((result) => {
             if (result.status === true) {
               setLoad(false)
               selectRequestPopupData(result.message);

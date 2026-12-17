@@ -1,44 +1,33 @@
-import axios from "axios";
-export const MyRequestAPI = async (guestPhoneNumber) => {
-    try {
-        const response = await axios.post(`http://localhost:8000/api/getrequest`, {
-            ndid: localStorage.getItem('hotelid'),
-            hid: localStorage.getItem('hid'),
-            guestPhoneNumber: guestPhoneNumber
-            // guestPhoneNumber: "9036369036"
-        })
+import { api } from "./client";
 
-        if (response.data) {
-            return response?.data;
-        }
-    } catch (error) {
-        return error.response?.data;
-    }
+/** The guest's own requests at this hotel, newest first: { data: [...] }, or { message } on failure. */
+export const MyRequestAPI = async () => {
+  try {
+    const data = await api("/public/grm/requests", { guest: true });
+    return { data, message: data.length ? "" : "Request not found" };
+  } catch (error) {
+    return { data: [], message: error.message };
+  }
 };
-// const getAllRequest = async () => {
-//     try {
-//         const response = await axios.post(`${host}/api/getrequest`, {
-//             ndid: localStorage.getItem('ndid'),
-//             hid: localStorage.getItem('hid'),
-//         })
 
-//         if (response.status === 404) {
-//             setLoading(false)
-//             return;
-//         }
+/** Sends an emergency alert with the guest's location (or their words when there is none). */
+export const EmergencyAPI = async ({ latitude, longitude, message }) =>
+  api("/public/grm/emergencies", {
+    method: "POST",
+    guest: true,
+    body: latitude !== undefined ? { latitude, longitude } : { message },
+  });
 
-//         if (!response?.data) {
-//             console.log("data not found")
-//         } else {
-//             setTotalRequests(response.data?.data.length);
-//             setRequestsData(response.data?.data)
-//             howManyPendingRequest(response.data?.data)
-//             howManyInProgressRequest(response.data?.data)
-//             howManyCompletedRequest(response.data?.data)
-//         }
-//         setLoading(false)
-//     } catch (error) {
-//         setLoading(false)
-//         return {}
-//     }
-// }
+/**
+ * The hotel's name, photo, logo and phone, in the shapes the screens read:
+ *   hotelDetails = { HotelName, BgImage, Footer: { Logo } }
+ *   websiteData  = { Footer: { Phone }, Images: [{ Image }] }
+ */
+export const HotelAPI = async (ndid, hid) => {
+  const p = await api(`/public/booking/property?ndid=${encodeURIComponent(ndid)}&hid=${encodeURIComponent(hid)}`);
+  const photo = p.photos?.[0]?.url || p.logoUrl || "/logo.png";
+  return {
+    hotelDetails: { HotelName: p.name, BgImage: photo, Footer: { Logo: p.logoUrl || "" } },
+    websiteData: { Footer: { Phone: p.contact?.phone || "" }, Images: [{ Image: photo }] },
+  };
+};
