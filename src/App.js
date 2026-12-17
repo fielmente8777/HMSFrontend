@@ -18,10 +18,9 @@ function App() {
     }
   }, [navigate, userNoLongerExists]);
 
-  console.log(userNoLongerExists);
   return (
     <>
-      <div className="lg:hidden">
+      <div className="desktop:hidden mx-auto w-full md:max-w-2xl md:shadow-xl min-h-screen bg-white">
         {!userNoLongerExists || userNoLongerExists === "false" ? (
           <>
             <Routes>
@@ -42,8 +41,12 @@ function App() {
           </Routes>
         )}
       </div>
-      <div className="max-lg:hidden h-screen flex items-center justify-center w-full">
-        <div>open it in mobile device only</div>
+      <div className="hidden desktop:flex h-screen flex-col items-center justify-center gap-3 w-full px-6 text-center bg-tertiary">
+        <img src="/logo.png" alt="Eazotel" className="w-16 h-16 object-contain" />
+        <h1 className="text-xl font-semibold text-primary">Open this page on your phone or tablet</h1>
+        <p className="text-secondary max-w-md">
+          Scan the QR code in your room with your phone to ask the hotel for anything during your stay.
+        </p>
       </div>
     </>
   );

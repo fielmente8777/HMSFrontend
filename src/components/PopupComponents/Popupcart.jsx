@@ -140,7 +140,7 @@ const Popupcart = () => {
       </div>
       <div
         className={`box-shadow transform transition-all duration-500 ease-in-out ${showCart ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
-          } fixed bottom-0 left-0 w-full p-5 rounded-tr-3xl z-30 rounded-tl-3xl mt-2 bg-white`}
+          } fixed bottom-0 left-0 md:max-w-2xl md:left-1/2 md:-translate-x-1/2 w-full p-5 rounded-tr-3xl z-30 rounded-tl-3xl mt-2 bg-white`}
         style={{ height: !serviceData ? "70%" : servicesHight }}
       >
         {/* <div

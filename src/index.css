@@ -74,3 +74,9 @@
   display: flex !important;
   width: 100%;
 }
+/* tablets: the guest app sits in a centred column on a soft background */
+@media (min-width: 768px) {
+  body {
+    background: #f4f0f0;
+  }
+}

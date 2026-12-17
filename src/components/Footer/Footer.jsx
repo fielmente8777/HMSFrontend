@@ -13,7 +13,7 @@ const Footer = () => {
 
   // console.log(clientWebsiteData)
   return (
-    <div className="w-full fixed bottom-0 left-0 z-10 box-shadow flex flex-col gap-5 pt-5 px-5 py-2 mt-2 bg-white">
+    <div className="w-full fixed bottom-0 left-0 md:max-w-2xl md:left-1/2 md:-translate-x-1/2 z-10 box-shadow flex flex-col gap-5 pt-5 px-5 py-2 mt-2 bg-white">
       <div className="flex flex-col gap-2">
         <Link to={`tel:${clientWebsiteData?.Footer?.Phone}`}
           // onClick={handleCilck}

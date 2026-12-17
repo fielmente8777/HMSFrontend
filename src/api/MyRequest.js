@@ -27,6 +27,7 @@ export const HotelAPI = async (ndid, hid) => {
   const p = await api(`/public/booking/property?ndid=${encodeURIComponent(ndid)}&hid=${encodeURIComponent(hid)}`);
   const photo = p.photos?.[0]?.url || p.logoUrl || "/logo.png";
   return {
+    hotel: { name: p.name, logoUrl: p.logoUrl || "", brandColor: p.brandColor || "", city: p.city || "" },
     hotelDetails: { HotelName: p.name, BgImage: photo, Footer: { Logo: p.logoUrl || "" } },
     websiteData: { Footer: { Phone: p.contact?.phone || "" }, Images: [{ Image: photo }] },
   };
