@@ -13,6 +13,7 @@ import PowerOutages from "../images/PowerOutages.png";
 import HotWater from "../images/HotWater.png";
 import LocateMe from "../images/LocateMe.png";
 import { HotelAPI } from "../api/MyRequest";
+import { applyHotelMeta } from "../utils/pageMeta";
 import {
   BuffetIcon,
   ConfirmIcon,
@@ -45,7 +46,8 @@ export const DataProvider = ({ children }) => {
     if (!ndid || !hid || ndid === "null" || hid === "null") return;
     setLoading(true);
     try {
-      const { hotelDetails: details, websiteData } = await HotelAPI(ndid, hid);
+      const { hotel, hotelDetails: details, websiteData } = await HotelAPI(ndid, hid);
+      applyHotelMeta(hotel);
       setHotelDetails(details);
       setClientsWebsiteData(websiteData);
     } catch (error) {
