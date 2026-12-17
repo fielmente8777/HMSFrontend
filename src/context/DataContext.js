@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import BathroomCleaning from "../images/BathroomCleaning.png";
 import Blankets from "../images/Blankets.webp";
 import Pillows from "../images/Pillows.webp";
@@ -12,7 +12,7 @@ import PowerOutages from "../images/PowerOutages.png";
 // import FaultyAppliance from "../images/FaultyAppliance.png";
 import HotWater from "../images/HotWater.png";
 import LocateMe from "../images/LocateMe.png";
-import { HotelAPI } from "../api/MyRequest";
+import { GuestServicesAPI, HotelAPI } from "../api/MyRequest";
 import { applyHotelMeta } from "../utils/pageMeta";
 import {
   BuffetIcon,
@@ -101,15 +101,18 @@ export const DataProvider = ({ children }) => {
   const [emergencyServices, selectEmergencyServices] = useState(null);
   const [requestPopupData, selectRequestPopupData] = useState(null);
 
-  const [amenities, setAmenities] = useState([
+  // Every service the site can offer; `key` is the hotel's switch for it (dashboard → Guest
+  // services, gian-new /public/grm/services). Only the ones the hotel offers are shown.
+  const [allAmenities, setAmenities] = useState([
     {
+      key: "wifi",
       icon: <WifiIcon />,
       title: "Wifi assistance",
       popupTitle: "Contact it Support",
-      description:
-        "Connect to WiFi name “Shivadya Tent City” and enter password “123456”.",
+      description: "Please ask the front desk for the Wi-Fi details.",
     },
     {
+      key: "emergency",
       icon: <EmergencyIcon />,
       title: "Emergency",
       popupTitle: "Location shared successfully",
@@ -119,32 +122,38 @@ export const DataProvider = ({ children }) => {
       src: LocateMe,
     },
     {
+      key: "luggage",
       icon: <LuggageAssistance />,
       title: "Luggage assistance",
     },
     {
+      key: "medical",
       icon: <MedicalAssistance />,
       title: "Medical assistance",
     },
   ]);
-  const [HousekeepingAssistance, setHouseKeepingAssistance] = useState([
+  const [allHousekeeping, setHouseKeepingAssistance] = useState([
     {
       title: "Housekeeping Assistance",
       subtitle: "Amenities",
       items: [
         {
+          key: "pillows",
           src: Pillows,
           title: "Pillows",
         },
         {
+          key: "blankets",
           src: Blankets,
           title: "Blankets",
         },
         {
+          key: "towels",
           src: Towels,
           title: "Towels",
         },
         {
+          key: "toiletries",
           src: Toiletries,
           title: "Toiletries",
         },
@@ -155,10 +164,12 @@ export const DataProvider = ({ children }) => {
       subtitle: "Rooms & Bathrooms",
       items: [
         {
+          key: "room_cleaning",
           src: RoomCleaning,
           title: "Room Cleaning",
         },
         {
+          key: "bathroom_cleaning",
           src: BathroomCleaning,
           title: "Bathroom Cleaning",
         },
@@ -169,6 +180,7 @@ export const DataProvider = ({ children }) => {
       subtitle: "",
       items: [
         {
+          key: "plumbing",
           src: TapLeakage,
           title: "Plumbing",
         },
@@ -177,10 +189,12 @@ export const DataProvider = ({ children }) => {
         //   title: "Drainage",
         // },
         {
+          key: "electricity",
           src: PowerOutages,
           title: "Electricity",
         },
         {
+          key: "hot_water",
           src: HotWater,
           title: "Hot Water",
         },
@@ -295,6 +309,40 @@ export const DataProvider = ({ children }) => {
     },
   ]);
 
+  // what this hotel offers its guests: { services: [keys], wifi: { name, password } | null };
+  // null until loaded (or when it can't be), and then everything is shown as before
+  const [offered, setOffered] = useState(null);
+  const loadGuestServices = useCallback(async () => {
+    try {
+      setOffered(await GuestServicesAPI());
+    } catch {
+      // keep showing every service
+    }
+  }, []);
+
+  const amenities = useMemo(() => {
+    if (!offered) return allAmenities;
+    return allAmenities
+      .filter((a) => !a.key || offered.services.includes(a.key))
+      .map((a) => {
+        if (a.key !== "wifi" || !offered.wifi) return a;
+        const { name, password } = offered.wifi;
+        return {
+          ...a,
+          description: password
+            ? `Connect to the Wi-Fi “${name}” and enter the password “${password}”.`
+            : `Connect to the Wi-Fi “${name}”. No password is needed.`,
+        };
+      });
+  }, [allAmenities, offered]);
+
+  const HousekeepingAssistance = useMemo(() => {
+    if (!offered) return allHousekeeping;
+    return allHousekeeping
+      .map((group) => ({ ...group, items: group.items.filter((i) => !i.key || offered.services.includes(i.key)) }))
+      .filter((group) => group.items.length > 0);
+  }, [allHousekeeping, offered]);
+
   const [counter, setCounter] = useState([]);
   const [myRequestedItem, setMyRequestedItem] = useState([]);
   const [requestPopup, setRequestPopup] = useState(false);
@@ -335,6 +383,7 @@ export const DataProvider = ({ children }) => {
         setShowCart,
         HousekeepingAssistance,
         setHouseKeepingAssistance,
+        loadGuestServices,
         services,
         selectServices,
         counter,

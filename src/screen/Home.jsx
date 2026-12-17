@@ -20,6 +20,7 @@ const Home = () => {
     loading,
     // setLoading,
     getClientEngineData,
+    loadGuestServices,
     hotelDetails,
     clientWebsiteData,
   } = useContext(DataContext);
@@ -37,6 +38,11 @@ const Home = () => {
       ["roomsData", "guestName", "guestNumber", "lastClearTime", "grmStayEnded", "grmStayEndsAt"].forEach((k) => localStorage.removeItem(k));
     }
   };
+
+  // the services this hotel offers (dashboard → Guest services); needs the guest's pass
+  useEffect(() => {
+    if (getPass()) loadGuestServices();
+  }, [loadGuestServices]);
 
   useEffect(() => {
     checkAndClearLocalStorage();
