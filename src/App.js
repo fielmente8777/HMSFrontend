@@ -20,7 +20,7 @@ function App() {
 
   return (
     <>
-      <div className="desktop:hidden mx-auto w-full md:max-w-2xl md:shadow-xl min-h-screen bg-white">
+      <div className="desktop:hidden isolate mx-auto w-full md:max-w-2xl md:shadow-xl min-h-screen bg-white">
         {!userNoLongerExists || userNoLongerExists === "false" ? (
           <>
             <Routes>
