@@ -33,6 +33,9 @@ export const HotelAPI = async (ndid, hid) => {
   };
 };
 
+/** What this hotel offers its guests: { services: ["wifi", "towels", …], wifi: { name, password } | null } */
+export const GuestServicesAPI = () => api("/public/grm/services", { guest: true });
+
 /** The guest's review at the end of the stay: rating 1-5, comment, suggestion for the app. */
 export const FeedbackAPI = ({ rating, comment, suggestion }) =>
   api("/public/grm/feedback", { method: "POST", guest: true, body: { rating, comment, suggestion } });
