@@ -2,15 +2,17 @@ import React, { useContext } from "react";
 import DataContext from "../../context/DataContext";
 import Heading from "../textcomponents/Heading";
 import Para from "../textcomponents/Para";
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 
 
 const RequestRaisedPopup = () => {
 
   const navigate = useNavigate()
 
-  const { setRequestPopup, requestPopup, modalData, requestPopupData } =
+  const { setRequestPopup, requestPopup, modalData, requestPopupData, clientWebsiteData } =
     useContext(DataContext);
+  // the hotel's own phone (from its booking engine details)
+  const hotelPhone = String(clientWebsiteData?.Footer?.Phone || "").replace(/[^\d+]/g, "");
   const handleRaisedRequestPopup = () => {
     setRequestPopup(false);
   };
@@ -51,12 +53,13 @@ const RequestRaisedPopup = () => {
               >
                 Cancel
               </button>
-              <Link
-                to="tel:+91 7985704926"
+              <a
+                href={hotelPhone ? `tel:${hotelPhone}` : undefined}
+                aria-disabled={!hotelPhone}
                 className="bg-[#FF432A] flex flex-col items-center font-semibold justify-center text-sm text-white py-3 w-full uppercase tracking-wider rounded-full"
               >
                 Call Us
-              </Link>
+              </a>
             </div>
             :
             data?.title === "Are you sure!" ?

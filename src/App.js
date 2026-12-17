@@ -6,6 +6,7 @@ import { useContext, useEffect } from "react";
 import DataContext from "./context/DataContext.js";
 import Feedback from "./screen/Feedback.jsx";
 import Thanks from "./screen/Thanks.jsx";
+import StayWatcher from "./components/StayWatcher/StayWatcher.jsx";
 function App() {
   const navigate = useNavigate();
 
@@ -23,6 +24,7 @@ function App() {
       <div className="desktop:hidden isolate mx-auto w-full md:max-w-2xl md:shadow-xl min-h-screen bg-white">
         {!userNoLongerExists || userNoLongerExists === "false" ? (
           <>
+            <StayWatcher />
             <Routes>
               
               <Route path="/" element={<Navigate to="/login" replace />} />
